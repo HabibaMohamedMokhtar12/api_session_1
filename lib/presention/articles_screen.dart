@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:untitled1/data/api/api_helper.dart';
+import 'package:untitled1/data/models/models.dart';
 import 'news_card.dart';
 
 class ArticlesScreen extends StatefulWidget {
@@ -40,17 +42,32 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
           ),
         ],
       ),
-      body: ListView.builder(
-            itemBuilder: (context, index) =>
-                NewsCard(
-                  title: dummyArticles[index]["title"],
-                  author: dummyArticles[index]["author"],
-                  content: dummyArticles[index]["content"],
-                  description: dummyArticles[index]["description"],
-                  publishedAt: dummyArticles[index]["publishedAt"],
-                  urlToImage: dummyArticles[index]["urlToImage"],
-                ),
-          ),
+      body: FutureBuilder<ArticlesList>(
+        future: ApiHelper.getArticles(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return CircularProgressIndicator();
+          }
+          if (snapshot.hasError) {
+            return Text(
+              "Error",
+              style: TextStyle(color: Colors.red, fontSize: 24),
+            );
+          }
+          var articles = snapshot.data?.articles;
+          return ListView.builder(
+            itemCount: articles!.length,
+            itemBuilder: (context, index) => NewsCard(
+              title: articles![index].title,
+              author: articles![index].author,
+              content: articles![index].content,
+              description: articles![index].description,
+              publishedAt: articles![index].publishedAt,
+              urlToImage: articles![index].urlToImage,
+            ),
+          );
+        },
+      ),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         showSelectedLabels: true,

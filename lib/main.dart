@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:untitled1/data/api/api_helper.dart';
 import 'package:untitled1/presention/articles_screen.dart';
 
 void main() {
   runApp(const MyApp());
-
+  ApiHelper.getArticles();
 }
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
